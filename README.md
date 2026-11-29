@@ -1,6 +1,9 @@
-# Cisco Switch Interface Studio — AI Workshop Demo
+# Cisco Switch Interface Studio — AI Workshop
 
 Frittstående webapplikasjon (100 % lokal i nettleseren, null eksterne avhengigheter) for visuell portkonfigurasjon, operasjonell `show tech`-analyse og sanntids generering av paste-klar Cisco CLI.
+
+- **Live nettside:** [https://kjartanohr.github.io/cisco-interface-studio/](https://kjartanohr.github.io/cisco-interface-studio/)
+- **Deltakeroppskrift & AI-prompt for workshopen:** **[`PROMPT.md`](./PROMPT.md)** ([Raw-lenke til å lime rett i AI-verktøyet](https://raw.githubusercontent.com/kjartanohr/cisco-interface-studio/main/PROMPT.md))
 
 ## Oppstart
 
