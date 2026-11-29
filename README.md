@@ -4,6 +4,7 @@ Frittstående webapplikasjon (100 % lokal i nettleseren, null eksterne avhengigh
 
 - **Live nettside:** [https://kjartanohr.github.io/cisco-interface-studio/](https://kjartanohr.github.io/cisco-interface-studio/)
 - **Deltakeroppskrift & AI-prompt for workshopen:** **[`PROMPT.md`](./PROMPT.md)** ([Raw-lenke til å lime rett i AI-verktøyet](https://raw.githubusercontent.com/kjartanohr/cisco-interface-studio/main/PROMPT.md))
+- **Oppgaveregister (`TASK-001`–`TASK-020`):** **[`TASKS.md`](./TASKS.md)**
 
 ## Oppstart
 

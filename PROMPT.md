@@ -5,6 +5,7 @@ Målet med økten er at **hver deltaker bruker sin AI-kodeassistent til å hente
 
 - **Live felles nettside (oppdateres automatisk når PR-er merges):** https://kjartanohr.github.io/cisco-interface-studio/
 - **GitHub-repo:** https://github.com/kjartanohr/cisco-interface-studio
+- **Oppgaveregister og akseptansekriterier:** [`TASKS.md`](./TASKS.md)
 - **Direktelenke til denne filen (Raw):** https://raw.githubusercontent.com/kjartanohr/cisco-interface-studio/main/PROMPT.md
 
 ---
@@ -85,7 +86,7 @@ Deltakeren skal kunne leke med websiden lokalt i sanntid mens dere utvikler!
    ```bash
    gh pr list --repo kjartanohr/cisco-interface-studio --state all
    ```
-2. **Be deltakeren velge én av de 20 eksempeloppgavene under** (eller foreslå en egen funksjon fra sin egen arbeidshverdag med Cisco-svitsjer).
+2. **Be deltakeren velge én av de 20 eksempeloppgavene under** (se [`TASKS.md`](./TASKS.md) for foreslåtte modulfilnavn og konkrete akseptansekriterier per `TASK-001`..`TASK-020`, eller foreslå en egen funksjon fra arbeidshverdagen med Cisco-svitsjer).
 3. **Synkroniser `main` og opprett en beskrivende feature-branch før du endrer filer:**
    ```bash
    git fetch upstream main
