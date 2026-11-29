@@ -50,4 +50,9 @@ Passord-hasher, RSA private nøkler, SNMP-communities og e-postadresser maskeres
 
 ```powershell
 node tests\parser-test.js
+python .github\skills\skill-validator\scripts\validate_skill.py --all
 ```
+
+## Innebygde AI Skills (`.github/skills/` & `AGENTS.md`)
+
+Repoet inneholder ferdige, verktøynøytrale beste-praksis-regler (`AGENTS.md`, `.github/copilot-instructions.md`, `CLAUDE.md`) og 7 spesialiserte skills i `.github/skills/` slik at deltakernes AI-assistenter automatisk følger god praksis for Cisco CLI-generering, sikkerhet/anonymisering, lokal webserver, konfliktfri modulstruktur, automatisk testing og Pull Requests.

@@ -42,6 +42,14 @@ Du hjelper en nettverksingeniør / Cisco-konsulent på en praktisk AI-workshop. 
      git remote add upstream https://github.com/kjartanohr/cisco-interface-studio.git
      ```
    - Hvis repoet allerede er klonet direkte fra `kjartanohr/cisco-interface-studio` uten egen fork ennå, kjør `gh repo fork --remote` slik at brukeren har en egen fork å pushe branchen sin til.
+3. **Les prosjektets innebygde AI-regler og Skills med én gang repoet er klonet:**
+   - Les `AGENTS.md` og aktiver/følg prosjektets kvalitetsskills i `.github/skills/`:
+     - `engineering-working-style` (kodestandard, XSS-sikring, mørk/lys-tema, IIFE-moduler)
+     - `cisco-cli-and-security` (Cisco IOS-XE / SMB-syntaks, sikker trunk `add/remove`, anonymisering)
+     - `local-web-preview` (sikker `127.0.0.1` utviklingsserver og nettleseråpning)
+     - `test-and-quality-gate` (4-trinns kvalitetssjekk)
+     - `git-and-pr-workflow` (konfliktfri filstruktur og PR-flyt)
+     - `work-review-gap-audit` (egenkontroll før innsending av PR)
 
 ---
 
@@ -153,6 +161,7 @@ Les gjennom de relevante filene i prosjektet før du koder. Prosjektet er beviss
 | `cisco-parser.js` | Parser for `show run` og `show tech`, dialektdeteksjon (`ios` / `smb`), diff-motor, revisjonssjekker (`auditPort`) og CLI-generator (`window.CiscoParser` / `module.exports`). |
 | `app.js` | UI-tilstand (`state`), rendering av frontpanel, portfilter, port-editor, modaler og hendelseshåndtering. |
 | `tests/parser-test.js` | Automatisk Node.js-testsuite (bruker kun innebygd `node:assert/strict` — null npm-pakker). |
+| `AGENTS.md` & `.github/skills/*` | Automatiske AI-instrukser og domene-skills som sikrer god praksis uansett AI-verktøy. |
 
 ### Viktige tekniske krav (MÅ følges for at PR-en skal bli godkjent og merget):
 
