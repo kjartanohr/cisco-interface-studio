@@ -6,6 +6,8 @@ Målet med økten er at **hver deltaker bruker sin AI-kodeassistent til å hente
 - **Live felles nettside (oppdateres automatisk når PR-er merges):** https://kjartanohr.github.io/cisco-interface-studio/
 - **GitHub-repo:** https://github.com/kjartanohr/cisco-interface-studio
 - **Oppgaveregister og akseptansekriterier:** [`TASKS.md`](./TASKS.md)
+- **Detaljert utviklings-, PR- og merge-oppskrift:** [`CONTRIBUTING.md`](./CONTRIBUTING.md)
+- **Komplett testplan (T0–T6):** [`TEST_PLAN.md`](./TEST_PLAN.md)
 - **Direktelenke til denne filen (Raw):** https://raw.githubusercontent.com/kjartanohr/cisco-interface-studio/main/PROMPT.md
 
 ---

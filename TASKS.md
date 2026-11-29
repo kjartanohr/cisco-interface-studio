@@ -4,7 +4,9 @@ Dette er det autoritative oppgaveregisteret for **Cisco Switch Interface Studio*
 Hver workshop-deltaker (sammen med sin AI-assistent) velger **én `OPEN` oppgave** (eller legger til en egen `TASK-021+`), utvikler den på en egen feature-branch i sin fork, og leverer den som en Pull Request mot `main`.
 
 Relaterte dokumenter:
-- Onboarding og steg-for-steg oppskrift: [`PROMPT.md`](./PROMPT.md)
+- Onboarding og steg-for-steg AI-prompt: [`PROMPT.md`](./PROMPT.md)
+- Detaljert oppskrift for utvikling, opplasting, merge og CI: [`CONTRIBUTING.md`](./CONTRIBUTING.md)
+- Komplett testplan og testmatrise (T0–T6): [`TEST_PLAN.md`](./TEST_PLAN.md)
 - AI-regler og kvalitetskrav: [`AGENTS.md`](./AGENTS.md) og [`.github/skills/`](./.github/skills/)
 
 ---
@@ -215,6 +217,6 @@ Alle oppgavene under er uavhengige av hverandre (`Avhengigheter: BASE-001`) og k
 
 | ID | Tittel | Beskrivelse og akseptansekriterier | Status |
 | --- | --- | --- | --- |
-| `INFRA-001` | GitHub Actions PR Kvalitetssjekk (`.github/workflows/ci.yml`) | Kjør `node --check *.js`, `node tests/parser-test.js` (og alle `tests/*-test.js`) samt `python3 .github/skills/skill-validator/scripts/validate_skill.py --all` automatisk på hver Pull Request. | `OPEN` |
+| `INFRA-001` | GitHub Actions PR Kvalitetssjekk (`.github/workflows/ci.yml`) | Kjør `node --check *.js`, `node tests/parser-test.js` (og alle `tests/*-test.js`) samt `python3 .github/skills/skill-validator/scripts/validate_skill.py --all` automatisk på hver Pull Request. | `DONE` |
 | `INFRA-002` | Undo / Redo & LocalStorage-utkast | Lag angre/gjenta-stabel (`Ctrl+Z` / `Ctrl+Y`) for portendringer og valgfri mellomlagring i nettleserens `localStorage`. | `OPEN` |
-| `INFRA-003` | Pull Request Template (`.github/pull_request_template.md`) | Automatisk sjekkliste når deltakere åpner PR på GitHub (`TASK-ID`, testkjøring, mørk/lys modus og anonymiseringssjekk). | `OPEN` |
+| `INFRA-003` | Pull Request Template (`.github/pull_request_template.md`) | Automatisk sjekkliste når deltakere åpner PR på GitHub (`TASK-ID`, testkjøring, mørk/lys modus og anonymiseringssjekk). | `DONE` |

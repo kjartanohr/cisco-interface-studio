@@ -1,0 +1,71 @@
+name: CI Quality Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Syntax, Unit Tests, Skills & Sanitization
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check Git diff hygiene (whitespace & conflict markers)
+        run: |
+          git diff --check
+          if grep -rnE '^(<<<<<<<|=======|>>>>>>>)' --exclude-dir=.git --exclude=CONTRIBUTING.md --exclude=TEST_PLAN.md .; then
+            echo "ERROR: Unresolved Git merge conflict markers found!"
+            exit 1
+          fi
+
+      - name: Stage 1 — JavaScript Syntax Check (all .js files)
+        run: |
+          while IFS= read -r -d '' file; do
+            echo "Checking syntax: $file"
+            node --check "$file"
+          done < <(find . -name "*.js" -not -path "./.git/*" -not -path "./node_modules/*" -print0)
+
+      - name: Stage 2 — Run All Automated Test Suites (tests/*-test.js)
+        run: |
+          shopt -s nullglob
+          test_files=(tests/*-test.js)
+          if [ ${#test_files[@]} -eq 0 ]; then
+            echo "ERROR: No test files found in tests/"
+            exit 1
+          fi
+          for tf in "${test_files[@]}"; do
+            echo "=== Running $tf ==="
+            node "$tf"
+          done
+
+      - name: Stage 3 — Validate Repository Agent Skills
+        run: python3 .github/skills/skill-validator/scripts/validate_skill.py --all
+
+      - name: Stage 4 — Secret & Private Key Leak Guard
+        run: |
+          if grep -rnE '-----BEGIN (RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----' \
+            --exclude-dir=.git \
+            --exclude=cisco-parser.js \
+            --exclude=parser-test.js \
+            --exclude=ci.yml .; then
+            echo "ERROR: Unredacted private key block detected in repository!"
+            exit 1
+          fi
+          echo "Secret leak guard passed."
