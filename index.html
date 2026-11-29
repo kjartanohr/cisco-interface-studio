@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="no" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cisco Switch Interface Studio — Live Config &amp; CLI Generator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <span class="logo-bars">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </span>
+        </div>
+        <div>
+          <h1>Cisco Switch Interface Studio</h1>
+          <p class="subtitle">Lim inn <code>show running-config</code> eller <code>show tech</code> &bull; Konfigurer porter visuelt &bull; Paste-klar CLI i sanntid</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="control-group">
+          <label for="preset-select" class="sr-only">Velg eksempel-konfig</label>
+          <select id="preset-select" class="top-select" title="Last inn innebygd eksempel-konfigurasjon">
+            <option value="sg300ShowTech">Demo: Cisco SG300-28 (show tech m/ Live Status)</option>
+            <option value="catalyst9300">Demo: Catalyst C9300-24P (IOS-XE + PoE/802.1X)</option>
+            <option value="sg300">Demo: Cisco SG300-28 (kun running-config)</option>
+          </select>
+        </div>
+
+        <label class="btn btn-secondary file-upload-btn" title="Les inn lokal running-config eller show-tech fil (behandles 100% lokalt i nettleseren)">
+          <span>📂 Åpne fil</span>
+          <input type="file" id="file-input" accept=".txt,.cfg,.conf,.log,*/*" hidden />
+        </label>
+
+        <div class="control-group">
+          <label for="dialect-select" class="sr-only">CLI-dialekt</label>
+          <select id="dialect-select" class="top-select" title="Velg Cisco CLI-syntaks for generert konfigurasjon">
+            <option value="auto">Syntaks: Auto-detekter</option>
+            <option value="ios">Syntaks: Cisco IOS / IOS-XE</option>
+            <option value="smb">Syntaks: Cisco SMB (SG300/CBS)</option>
+          </select>
+        </div>
+
+        <button type="button" id="btn-toggle-input" class="btn btn-secondary" title="Vis eller skjul rå-konfigurasjonspanelet til venstre">
+          ◀ Skjul input
+        </button>
+
+        <button type="button" id="btn-theme" class="btn btn-icon" title="Bytt mellom mørkt NOC-tema og lyst projektor-tema">
+          ☀️ Lys modus
+        </button>
+      </div>
+    </header>
+
+    <!-- System Telemetry & Summary Strip -->
+    <section class="telemetry-bar" id="telemetry-bar" aria-label="Switch-status">
+      <div class="telemetry-items" id="telemetry-items"></div>
+      <div class="telemetry-actions">
+        <span class="dialect-pill" id="detected-dialect-badge">Cisco SMB</span>
+        <span class="changes-pill" id="changes-summary-pill">Ingen endringer</span>
+        <button type="button" id="btn-reset-all" class="btn btn-danger-ghost hidden" title="Tilbakestill alle endringer til opprinnelig innlimt konfig">
+          ↺ Nullstill alle
+        </button>
+      </div>
+    </section>
+
+    <!-- Main 3-Pane Workspace -->
+    <main class="workspace" id="workspace">
+      <!-- PANE 1: Raw Config / Show Tech Input -->
+      <aside class="pane pane-input" id="pane-input">
+        <div class="pane-header">
+          <div>
+            <h2>1. Input: <code>show run</code> / <code>show tech</code></h2>
+            <p class="pane-sub" id="input-stats">Laster konfigurasjon...</p>
+          </div>
+          <div class="pane-header-actions">
+            <button type="button" id="btn-paste-clipboard" class="btn btn-xs" title="Lim inn fra utklippstavle">📋 Lim inn</button>
+            <button type="button" id="btn-redact" class="btn btn-xs" title="Masker passord, nøkler og SNMP communities i input">🔒 Sladd secrets</button>
+            <button type="button" id="btn-clear-input" class="btn btn-xs" title="Tøm tekstfeltet">Tøm</button>
+          </div>
+        </div>
+
+        <div class="input-options-bar">
+          <label class="checkbox-inline" title="Maskerer passord, private nøkler og SNMP-communities automatisk når du åpner en fil eller limer inn">
+            <input type="checkbox" id="chk-auto-redact" checked />
+            <span>Auto-sladd passord/nøkler ved filåpning og innliming</span>
+          </label>
+        </div>
+
+        <textarea
+          id="raw-config-input"
+          class="code-textarea"
+          spellcheck="false"
+          placeholder="Lim inn 'show running-config', 'show run interface ...' eller komplett 'show tech' fra en Cisco-switch her..."
+        ></textarea>
+      </aside>
+
+      <!-- PANE 2: Visual Switch Faceplate + Port List + Port Configurator -->
+      <section class="pane pane-center" id="pane-center">
+        <!-- Switch Chassis Card -->
+        <div class="chassis-card">
+          <div class="chassis-header">
+            <div class="chassis-title-row">
+              <h2 id="chassis-hostname">cisco-switch</h2>
+              <span class="chassis-subtitle" id="chassis-subtitle">Klikk på en port for å konfigurere (Shift/Ctrl+klikk for flervalg)</span>
+            </div>
+            <div class="chassis-toolbar">
+              <button type="button" id="btn-multiselect-toggle" class="btn btn-xs" title="Velg flere porter samtidig for felles endring (interface range)">
+                ☑ Flervalg: Av
+              </button>
+              <button type="button" id="btn-add-vlan" class="btn btn-xs" title="Opprett et nytt VLAN i switch-databasen">
+                + Nytt VLAN
+              </button>
+              <button type="button" id="btn-add-lag" class="btn btn-xs" title="Opprett nytt Port-channel eller SVI-grensesnitt">
+                + Ny Po / SVI
+              </button>
+            </div>
+          </div>
+
+          <!-- Visual RJ45 / SFP+ Switch Frontpanel -->
+          <div class="switch-faceplate" id="switch-faceplate"></div>
+
+          <!-- Legend -->
+          <div class="faceplate-legend">
+            <span class="legend-item"><i class="dot led-up-1g"></i> Link 1G/10G</span>
+            <span class="legend-item"><i class="dot led-up-100m"></i> Link 100M</span>
+            <span class="legend-item"><i class="swatch sw-access"></i> Access</span>
+            <span class="legend-item"><i class="swatch sw-trunk"></i> Trunk</span>
+            <span class="legend-item"><i class="swatch sw-lag"></i> LAG-medlem</span>
+            <span class="legend-item"><i class="swatch sw-shut"></i> Shutdown</span>
+            <span class="legend-item"><i class="dot mod-dot"></i> Endret</span>
+            <span class="legend-item"><i class="warn-mark">!</i> Sjekkpunkt</span>
+          </div>
+
+          <!-- Logical Interfaces Strip (Port-channels & SVIs) -->
+          <div class="logical-strip" id="logical-strip"></div>
+        </div>
+
+        <!-- Search & Filter Bar + Quick Port Table -->
+        <div class="port-browser-card">
+          <div class="filter-bar">
+            <input
+              type="search"
+              id="port-search"
+              class="search-input"
+              placeholder="Søk port, beskrivelse (f.eks. Hypervisor, AP, FW, Storage), VLAN eller LLDP/CDP-nabo..."
+            />
+            <div class="filter-pills" id="filter-pills">
+              <button type="button" class="pill active" data-filter="all">Alle</button>
+              <button type="button" class="pill" data-filter="physical">Fysiske</button>
+              <button type="button" class="pill" data-filter="port-channel">LAG</button>
+              <button type="button" class="pill" data-filter="svi">SVI</button>
+              <button type="button" class="pill" data-filter="up">Link UP</button>
+              <button type="button" class="pill" data-filter="access">Access</button>
+              <button type="button" class="pill" data-filter="trunk">Trunk</button>
+              <button type="button" class="pill" data-filter="shut">Shut</button>
+              <button type="button" class="pill" data-filter="warnings">⚠ Sjekk</button>
+              <button type="button" class="pill" data-filter="modified">✎ Endret</button>
+            </div>
+          </div>
+
+          <div class="port-strip-list" id="port-strip-list"></div>
+        </div>
+
+        <!-- Active Port (or Multi-Port) Configuration Editor -->
+        <div class="editor-card" id="port-editor-container"></div>
+      </section>
+
+      <!-- PANE 3: Live Paste-Ready Output CLI -->
+      <aside class="pane pane-output" id="pane-output">
+        <div class="pane-header">
+          <div>
+            <h2>3. Output: Klar til switch</h2>
+            <p class="pane-sub" id="output-stats">Oppdateres automatisk ved hver endring</p>
+          </div>
+          <div class="pane-header-actions">
+            <button type="button" id="btn-copy-cli" class="btn btn-primary btn-sm">📋 Kopier CLI</button>
+            <button type="button" id="btn-download-cli" class="btn btn-xs" title="Last ned som .txt-fil">⬇ .txt</button>
+          </div>
+        </div>
+
+        <!-- Output View Mode Tabs -->
+        <div class="output-tabs" id="output-tabs">
+          <button type="button" class="out-tab active" data-outmode="delta">Endringer (CLI)</button>
+          <button type="button" class="out-tab" data-outmode="stanza">Valgt port</button>
+          <button type="button" class="out-tab" data-outmode="diff">Diff (Før/Etter)</button>
+          <button type="button" class="out-tab" data-outmode="rollback">Rollback CLI</button>
+        </div>
+
+        <!-- CLI Generation Options -->
+        <div class="output-options" id="output-options">
+          <label class="checkbox-inline" title="Pakk inn i configure terminal ... end slik at alt kan limes rett inn fra priviligert modus (#)">
+            <input type="checkbox" id="opt-wrapper" checked />
+            <span><code>conf t</code> / <code>end</code></span>
+          </label>
+          <label class="checkbox-inline" title="Bruk switchport trunk allowed vlan add/remove i stedet for å overskrive hele VLAN-listen">
+            <input type="checkbox" id="opt-incremental-trunk" checked />
+            <span>Sikker trunk (<code>add/remove</code>)</span>
+          </label>
+          <label class="checkbox-inline" title="Slå sammen porter som får nøyaktig lik endring til én interface range-kommando">
+            <input type="checkbox" id="opt-interface-range" checked />
+            <span><code>interface range</code></span>
+          </label>
+          <label class="checkbox-inline" title="Legg til lagringskommando (write memory / copy running-config startup-config) til slutt">
+            <input type="checkbox" id="opt-save-config" />
+            <span>Lagre til startup</span>
+          </label>
+          <label class="checkbox-inline" title="Legg inn beskrivende !-kommentarer over grensesnittene">
+            <input type="checkbox" id="opt-comments" />
+            <span>Kommentarer</span>
+          </label>
+        </div>
+
+        <!-- Rendered CLI / Diff Output -->
+        <div class="output-viewport" id="output-viewport">
+          <pre class="cli-pre" id="cli-output"></pre>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Modal for Creating VLAN or Logical Interface -->
+  <div class="modal-backdrop hidden" id="modal-backdrop">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h3 id="modal-title">Opprett</h3>
+        <button type="button" id="modal-close" class="btn btn-xs">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="presets.js"></script>
+  <script src="cisco-parser.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
